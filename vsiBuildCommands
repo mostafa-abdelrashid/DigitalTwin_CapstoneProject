@@ -1,0 +1,60 @@
+# ===== Components =====
+add component -type Python -name simulator
+add port -componentName simulator -gateway python2DtCan -name simulator
+
+add component -type Python -name controller
+add port -componentName controller -gateway python2DtCan -name controller
+
+add component -type Python -name visualizer
+add port -componentName visualizer -gateway python2DtCan -name visualizer
+
+
+# ===== Server IP =====
+set serverIpAddress 10.10.8.39
+
+
+# ===== Component Signals =====
+
+# Simulator: outputs robot state, receives commands
+define componentSignals -componentName simulator -signals "[x:double:output,y:double:output,theta:double:output,v:double:input,w:double:input]"
+
+# Controller: receives robot state, outputs control commands
+define componentSignals -componentName controller -signals "[x:double:input,y:double:input,theta:double:input,v:double:output,w:double:output]"
+
+# Visualizer: receives robot state
+define componentSignals -componentName visualizer -signals "[x:double:input,y:double:input,theta:double:input]"
+
+
+# ===== CAN Frames =====
+
+# Simulator → Controller + Visualizer
+define frame -componentName simulator -portName simulator -id 10 -signals [x:0:64]
+define frame -componentName controller -portName controller -id 10 -signals [x:0:64]
+define frame -componentName visualizer -portName visualizer -id 10 -signals [x:0:64]
+
+define frame -componentName simulator -portName simulator -id 20 -signals [y:0:64]
+define frame -componentName controller -portName controller -id 20 -signals [y:0:64]
+define frame -componentName visualizer -portName visualizer -id 20 -signals [y:0:64]
+
+define frame -componentName simulator -portName simulator -id 30 -signals [theta:0:64]
+define frame -componentName controller -portName controller -id 30 -signals [theta:0:64]
+define frame -componentName visualizer -portName visualizer -id 30 -signals [theta:0:64]
+
+
+# Controller → Simulator
+define frame -componentName controller -portName controller -id 50 -signals [v:0:64]
+define frame -componentName simulator -portName simulator -id 50 -signals [v:0:64]
+
+define frame -componentName controller -portName controller -id 60 -signals [w:0:64]
+define frame -componentName simulator -portName simulator -id 60 -signals [w:0:64]
+
+
+# ===== Simulation Settings =====
+set digitalTwinName lineFollowerTwin_MA
+set workspaceDir .
+set simulationStep 0.01 s
+set totalSimTime 60 s
+
+
+# ===== Generate Digital Twin =====
+generate
